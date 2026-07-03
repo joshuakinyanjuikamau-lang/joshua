@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poultry Production Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container space-y">
+        
+        <header class="header">
+            <h1>Cage Production Monitor</h1>
+            <p>Track, isolate, and eliminate non-layers</p>
+        </header>
+
+        <section class="card alert-section">
+            <h2 class="alert-title">⚠️ Critical Underperformers</h2>
+            <p class="alert-desc">Compartments averaging less than 1.5 eggs over the last 5 days. Inspect these birds physically.</p>
+            
+            {% if alerts %}
+                <div class="alert-list">
+                    {% for alert in alerts %}
+                        <div class="alert-item">
+                            <div>
+                                <span class="alert-item-title">Set {{ alert.set_number }}</span> - 
+                                <span class="alert-item-sub">{{ alert.side }} Side</span>
+                                <div class="alert-item-sub">Compartment #{{ alert.compartment }}</div>
+                            </div>
+                            <div>
+                                <span class="badge-danger">
+                                    {{ alert.avg }} eggs/day
+                                </span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="success-box">
+                    All logged compartments performing within acceptable parameters.
+                </p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2 class="form-title">Log Daily Collection</h2>
+            <form action="/log" method="POST">
+                
+                <div class="form-group">
+                    <label>Select Cage Set</label>
+                    <select name="set_number" class="form-control" required>
+                        <option value="1">Set 1 (Full)</option>
+                        <option value="2">Set 2 (Full)</option>
+                        <option value="3">Set 3 (Full)</option>
+                        <option value="4">Set 4 (Half Set)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Cage Side</label>
+                    <div class="radio-grid">
+                        <label class="radio-label">
+                            <input type="radio" name="side" value="Left" checked>
+                            <span>Left Side</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="side" value="Right">
+                            <span>Right Side</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Compartment / Box Number</label>
+                    <input type="number" name="compartment" min="1" placeholder="e.g., 12" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Eggs Collected (0 - 4)</label>
+                    <input type="number" name="eggs" min="0" max="4" placeholder="Eggs in this box today" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    Submit Production Entry
+                </button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2 class="history-title">Recent Collections History</h2>
+            <div class="table-container">
+                {% if history %}
+                    <div class="table-scroll">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Box</th>
+                                    <th>Count</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in history %}
+                                    <tr>
+                                        <td>Set {{ item.set_number }} ({{ item.side }})</td>
+                                        <td>#{{ item.compartment }}</td>
+                                        <td class="egg-count">{{ item.eggs_collected }} Eggs</td>
+                                        <td class="date-col">{{ item.date.strftime('%b %d') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="no-data-msg">No data entered yet for today.</p>
+                {% endif %}
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>
